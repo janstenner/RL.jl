@@ -1038,7 +1038,8 @@ function _update!(p::MATPolicy, t::Any)
                 
                 else
                     # parallel act
-                    temp_act = cat(zeros(Float32,1,1,size(a)[3]),a[:,1:end-1,:],dims=2)
+                    # start token: zeros of shape (act_dim, 1, batch) on a's device (was zeros(1,1,B): act_dim 1 only)
+                    temp_act = cat(zero(a[:,1:1,:]),a[:,1:end-1,:],dims=2)
                     μ, logσ = decoder(temp_act, obs_rep)
                 end
 
@@ -1164,7 +1165,7 @@ function test_update(apprentice::MATPolicy, batch, μ_expert)
 
         obsrep, val = apprentice.encoder(batch)
 
-        temp_act = cat(zeros(Float32,1,1,1),μ_expert[:,1:end-1,:],dims=2)
+        temp_act = cat(zero(μ_expert[:,1:1,:]),μ_expert[:,1:end-1,:],dims=2)
 
         μ, logσ = p_decoder(temp_act, obsrep[:,:,:]) # Zeros do not work here
 
